@@ -9,22 +9,21 @@ public class Main {
         StudentDAO studentDAO = new StudentDAO();
         ResultService resultService = new ResultService();
 
-        // read from CSV and save to Supabase
-        List<Student> students = csvReader.readFile();
-        studentDAO.saveStudents(students);
+        // CSV -> Supabase -> Java
+        studentDAO.saveStudents(csvReader.readFile());
+        List<Student> students = studentDAO.loadStudents();
 
-        // each student's average and grade
+        System.out.println("Total students: " + students.size());
+
         for (Student student : students) {
             System.out.println(student.getStudentId() + " " + student.getName()
                     + " | Average: " + String.format("%.2f", resultService.getAverage(student))
                     + " | Grade: " + resultService.getGrade(student));
         }
 
-        // top scorer
         resultService.getTopScorer(students).ifPresent(top ->
                 System.out.println("\nTop scorer: " + top.getName()));
 
-        // grouping by grade
         Map<String, List<Student>> groups = resultService.groupByGrade(students);
 
         for (Map.Entry<String, List<Student>> entry : groups.entrySet()) {
